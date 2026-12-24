@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Set up this machine from the repo; safe to re-run. Each enabled module (see `modules`) may have:
-#   packages  "brew:x" / "cask:x" (Mac), "pacman:x" / "aur:x" (Arch) lines
+#   packages  "brew:x" / "cask:x" (Mac), "pacman:x" / "aur:x" (Arch), "apt:x"
+#             (Debian, Ubuntu), "dnf:x" (Fedora) lines
 #   mise.toml tools for that module, linked into ~/.config/mise/conf.d/
 #   links     "source | destination [| os [| root-copy]]" lines, source relative to the module
 #   setup.sh  extra idempotent steps (run last)
@@ -8,7 +9,7 @@
 #
 #   ./bootstrap.sh                    everything, for every enabled module
 #   ./bootstrap.sh --dry-run          show what would change
-#   ./bootstrap.sh --only=links,hooks run some steps: prereqs, packages, mise, links, hooks
+#   ./bootstrap.sh --only=links,hooks run some steps: prereqs, packages, links, mise, hooks
 #   ./bootstrap.sh zsh tmux           only these modules
 #   ./bootstrap.sh --list             enabled modules on this machine
 set -eo pipefail  # no -u: macOS ships bash 3.2, where it rejects empty arrays
@@ -17,14 +18,14 @@ export DOTCONFIG="${DOTCONFIG:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 # shellcheck source=lib/dot.sh
 source "$DOTCONFIG/lib/dot.sh"
 
-steps="prereqs,packages,mise,links,hooks"
+steps="prereqs,packages,links,mise,hooks"
 only_modules=()
 for arg in "$@"; do
   case $arg in
     --dry-run) export DOT_DRY_RUN=1 ;;
     --only=*) steps=${arg#--only=} ;;
     --list) dot_modules; exit 0 ;;
-    -h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) dot_warn "unknown option $arg"; exit 2 ;;
     *) only_modules+=("$arg") ;;
   esac
@@ -90,6 +91,25 @@ step_packages() {
     else
       brew bundle install --no-upgrade --file=- <<<"$brewfile"
     fi
+  elif [[ $(dot_pkg_manager) == apt || $(dot_pkg_manager) == dnf ]]; then
+    local manager missing=()
+    manager=$(dot_pkg_manager)
+    for m in "${modules[@]}"; do
+      while read -r p; do
+        if [[ $manager == apt ]]; then dpkg -s "$p" >/dev/null 2>&1; else rpm -q "$p" >/dev/null 2>&1; fi ||
+          missing+=("$p")
+      done < <(dot_module_packages "$m" "$manager")
+    done
+    if [[ ${#missing[@]} -eq 0 ]]; then
+      dot_log "all $manager packages installed"
+    elif [[ $manager == apt ]]; then
+      dot_run sudo apt-get update -q
+      dot_run sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "${missing[@]}"
+    else
+      dot_run sudo dnf install -y "${missing[@]}"
+    fi
+  elif [[ $(dot_pkg_manager) == unknown ]]; then
+    dot_warn "no supported package manager (pacman, apt, dnf); packages skipped"
   else
     local manager missing helper
     for manager in pacman aur; do
@@ -173,7 +193,8 @@ use_mise_shims() {
 failed=()
 dot_log "modules: ${modules[*]}"
 use_mise_shims
-for s in prereqs packages mise links hooks; do
+# Links before mise: the global mise config is itself a link, so a first run needs it in place.
+for s in prereqs packages links mise hooks; do
   if want "$s"; then
     "step_$s"
     [[ $s == prereqs ]] && use_mise_shims

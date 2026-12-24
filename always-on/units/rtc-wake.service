@@ -1,0 +1,7 @@
+[Unit]
+Description=Keep a hardware clock alarm 15 minutes ahead, to power the machine back on if it goes off
+ConditionPathExists=/sys/class/rtc/rtc0/wakealarm
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env rtcwake --mode no --seconds 900

@@ -1,2 +1,4 @@
 brew:tmux
 pacman:tmux
+apt:tmux
+dnf:tmux

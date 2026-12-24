@@ -1,6 +1,7 @@
 # dotconfig
 
-My dotfiles for macOS (Homebrew) and Arch Linux (pacman, AUR, xmonad).
+My dotfiles for macOS (Homebrew) and Arch Linux (pacman, AUR, xmonad). Headless machines can also
+run Debian, Ubuntu or Fedora.
 
 ## Set up a machine
 
@@ -10,8 +11,8 @@ git clone https://github.com/axieax/dotconfig ~/dotconfig
 ~/dotconfig/bootstrap.sh             # then do it; safe to re-run any time
 ```
 
-`bootstrap.sh --help` lists the options: `--only=<steps>` runs some steps (prereqs, packages, mise,
-links, hooks), naming modules runs only those, and `--list` shows the modules enabled here.
+`bootstrap.sh --help` lists the options: `--only=<steps>` runs some steps (prereqs, packages, links,
+mise, hooks), naming modules runs only those, and `--list` shows the modules enabled here.
 
 ## How it is organised
 
@@ -20,7 +21,7 @@ Each top-level directory is a **module**: an app's config plus everything needed
 
 | File | What bootstrap.sh does with it |
 | --- | --- |
-| `packages` | Installs `brew:` and `cask:` lines on a Mac (Homebrew), `pacman:` and `aur:` lines on Arch. |
+| `packages` | Installs `brew:` and `cask:` lines on a Mac (Homebrew), `pacman:` and `aur:` lines on Arch, `apt:` on Debian and Ubuntu, `dnf:` on Fedora. |
 | `mise.toml` | Links it to `~/.config/mise/conf.d/<module>.toml`, then `mise install`. |
 | `links` | Links each `source \| destination [\| os [\| root-copy]]` line. A correct link is left alone; anything else is backed up first. |
 | `setup.sh` | Runs it last, for steps the files above cannot express. It must be safe to re-run. |
@@ -40,7 +41,7 @@ Nothing machine-specific is committed. Each machine keeps it in files outside th
 | --- | --- |
 | `~/.config/zsh/.zprofile`, `.zshrc`, `.zlogin` | This machine's shell lines; installers append here too. See [zsh/README.md](zsh/README.md). |
 | `~/.config/zsh/secrets.zsh` | API tokens and other secrets, mode 600. |
-| `~/.config/dotconfig/modules` | `+name` adds a module, `-name` skips one: `+ai-host` makes a machine an environment others use ([ai/README.md](ai/README.md)), `-sddm` suits a headless box. |
+| `~/.config/dotconfig/modules` | `+name` adds a module, `-name` skips one: `+ai-host` makes a machine an environment others use ([ai/README.md](ai/README.md)), `+always-on` keeps it running unattended ([always-on/README.md](always-on/README.md)), `+dev-host` adds the GitHub CLI and Docker, `-sddm` suits a headless box. |
 | `~/.config/dotconfig/hooks/*.sh` | Extra setup only this machine needs; run after the module hooks. |
 
 ## Notes

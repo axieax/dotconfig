@@ -1,3 +1,5 @@
 brew:starship
 pacman:zsh
 pacman:starship
+apt:zsh
+dnf:zsh

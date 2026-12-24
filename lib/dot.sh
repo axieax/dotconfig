@@ -27,6 +27,16 @@ dot_run() {
   fi
 }
 
+# The system package manager: brew, pacman, apt, dnf, or unknown.
+dot_pkg_manager() {
+  local m
+  [[ $(dot_os) == mac ]] && { echo brew; return; }
+  for m in pacman apt-get dnf; do
+    dot_have "$m" && { echo "${m%-get}"; return; }
+  done
+  echo unknown
+}
+
 dot_have() { command -v "$1" >/dev/null 2>&1; }
 
 # Non-comment, non-blank lines of a manifest, with trailing comments stripped.
@@ -100,7 +110,8 @@ dot_modules() {
   printf '%s\n' "${enabled[@]}"
 }
 
-# Packages a module declares for one manager: brew, cask (Mac), pacman, aur (Arch).
+# Packages a module declares for one manager: brew, cask (Mac), pacman, aur (Arch), apt
+# (Debian, Ubuntu), dnf (Fedora).
 dot_module_packages() {
   local module=$1 manager=$2 entry
   while read -r entry _; do

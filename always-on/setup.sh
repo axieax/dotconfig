@@ -29,7 +29,11 @@ put "$here/etc/sysctl/50-always-on.conf" /etc/sysctl.d/50-always-on.conf
 [[ $changed == 1 ]] && { dot_run sudo /usr/lib/systemd/systemd-sysctl /etc/sysctl.d/50-always-on.conf || failed=1; }
 if [[ -d /etc/NetworkManager ]]; then
   put "$here/etc/networkmanager/50-always-on.conf" /etc/NetworkManager/conf.d/50-always-on.conf
-  [[ $changed == 1 ]] && dot_run sudo systemctl try-reload-or-restart NetworkManager
+  # Settings only. A full reload also rewrites /etc/resolv.conf, dropping Tailscale's DNS where no
+  # systemd-resolved manages it. Applies when a Wi-Fi connection next comes up.
+  if [[ $changed == 1 ]] && systemctl is-active --quiet NetworkManager; then
+    dot_run sudo nmcli general reload conf || failed=1
+  fi
 fi
 
 # The hardware watchdog. Some distros blacklist its driver, and modules-load.d honours that, so a

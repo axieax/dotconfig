@@ -12,3 +12,6 @@ if [[ -f "$XDG_CONFIG_HOME/zsh/.zshrc" ]]; then
 else
   export ZDOTDIR="$DOTCONFIG/zsh/stub"
 fi
+# Scripts and agent shells pass a glob that matches nothing through as written, as bash does, instead of
+# dropping the whole command. Prompts keep zsh's error.
+[[ -o interactive ]] || setopt no_nomatch

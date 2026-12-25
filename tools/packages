@@ -1,4 +1,6 @@
 # Core tools the OS package manager owns. Runtimes and portable CLI tools come from mise.
+# `timeout`, which macOS lacks and agents wrap checks in; mise has no Mac build.
+brew:coreutils
 brew:gnu-sed
 brew:neofetch
 pacman:neofetch

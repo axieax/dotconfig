@@ -10,6 +10,7 @@ and history never lands in the repo (XDG layout, per the
 | zsh reads | Which shells | What it holds |
 | --- | --- | --- |
 | `~/.zshenv` → `zsh/.zshenv` | every shell | XDG directories, `DOTCONFIG`, `ZDOTDIR` only |
+| `~/.config/zsh/.zshenv` | every shell | Outside a prompt, an unmatched glob is passed through as in bash |
 | `~/.config/zsh/.zprofile` → `zsh/zprofile` | login shells | `PATH`, Homebrew, mise shims, `secrets.zsh` |
 | `~/.config/zsh/.zshrc` → `zsh/zshrc` | interactive shells | `rc.d/*.zsh` in name order, then `os/mac.zsh` or `os/linux.zsh`, then `~/.zshrc` |
 | `~/.config/zsh/.zlogin` → `zsh/zlogin` | login shells, last | mise's shims back to the front of `PATH` |

@@ -32,7 +32,7 @@ for entry in "${plugins[@]}"; do
 done
 
 # Local stubs: created once, never overwritten, since they hold this machine's own lines.
-for f in .zprofile .zshrc .zlogin; do
+for f in .zshenv .zprofile .zshrc .zlogin; do
   if [[ ! -f $zdotdir/$f ]]; then
     dot_log "create ${zdotdir/#$HOME/~}/$f"
     dot_run mkdir -p "$zdotdir"
